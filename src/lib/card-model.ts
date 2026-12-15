@@ -12,6 +12,7 @@ export interface CardDetails {
   role: string;
   photo: string;
   signature: string;
+  logo: string;
 }
 
 export function cardQrPayload(card: CardDetails): string {

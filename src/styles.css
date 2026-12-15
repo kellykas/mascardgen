@@ -268,6 +268,9 @@ h1 { margin: 10px 0 9px; font-family: var(--font-display); font-weight: 750; fon
 .card-side-label span:last-child { letter-spacing: 1px; opacity: .7; font-size: 8px; }
 .id-card { width: 100%; aspect-ratio: 85.6 / 54; background: var(--studio-card-paper); color: var(--studio-card-text); border-radius: 10px; box-shadow: var(--studio-card-shadow); overflow: hidden; display: flex; flex-direction: column; container-type: inline-size; }
 .card-header { background: var(--card-header); color: var(--studio-card-paper); padding: 4.1cqw 6cqw 3.7cqw; height: 19.3%; }
+.card-brand { display: flex; align-items: center; gap: 2.2cqw; min-width: 0; }
+.card-logo { width: 7.5cqw; height: 7.5cqw; flex-shrink: 0; object-fit: contain; background: #fff; border-radius: 1cqw; padding: .4cqw; }
+.logo-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .card-organization { font-size: 3cqw; font-weight: 700; line-height: 1.1; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .card-subtitle { font-size: 1.55cqw; opacity: .75; margin-top: 1.25cqw; letter-spacing: .05em; }
 .card-front-content { display: grid; grid-template-columns: 20% minmax(0, 1fr) 24%; gap: 3.3cqw; padding: 5.2cqw 5.5cqw 0; align-items: start; flex: 1; }

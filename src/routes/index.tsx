@@ -2,7 +2,7 @@ import { createFileRoute, useHydrated } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowRight, BadgeCheck, Check, ChevronDown, CircleHelp, CreditCard, FileImage, FileText, Fingerprint, ImagePlus, Info, Layers2, LayoutTemplate, LockKeyhole, MoreHorizontal, Plus, Printer, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles, Upload, UserRound, X } from 'lucide-react';
 import QRCode from 'qrcode';
-import samplePhoto from '../assets/sample-athlete.asset.json';
+import samplePhotoUrl from '../assets/sample-athlete.png';
 import { cardQrPayload, formatExpiry, type CardDetails } from '../lib/card-model';
 import { exportCard } from '../lib/card-export';
 
@@ -22,7 +22,7 @@ const initialCard: CardDetails = {
   name: 'Masereka Noel', id: 'ATH-0026', sport: 'Judo', team: 'National Judo Team', rank: 'Black belt · 3rd Dan', expiry: '2027-12-31',
   organization: 'YOUR SPORTS ORGANIZATION', subtitle: 'PHYSICAL FITNESS & SPORTS',
   returnText: 'This card is the property of your sports organization.\nIf found, please return to the issuing organization.',
-  authority: 'Alex Morgan', role: 'Director of Sports', photo: samplePhoto.url, signature: '',
+  authority: 'Alex Morgan', role: 'Director of Sports', photo: samplePhotoUrl, signature: '', logo: '',
 };
 
 function Index() {
@@ -40,6 +40,7 @@ function Index() {
   const backRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLInputElement>(null);
   const signatureRef = useRef<HTMLInputElement>(null);
+  const logoRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -48,7 +49,7 @@ function Index() {
   }, [card.name, card.id, card.organization, card.sport, card.expiry]);
 
   function update(key: keyof CardDetails, value: string) { setCard((current) => ({ ...current, [key]: value })); setNotice(''); }
-  function upload(file: File | undefined, key: 'photo' | 'signature') {
+  function upload(file: File | undefined, key: 'photo' | 'signature' | 'logo') {
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setNotice('Please choose a JPG, PNG, or WebP image.'); return; }
     if (file.size > 5 * 1024 * 1024) { setNotice('Please choose an image smaller than 5 MB.'); return; }
@@ -64,7 +65,7 @@ function Index() {
     catch { setNotice('We couldn’t export the card. Please try again.'); }
     finally { setBusy(false); }
   }
-  function newCard() { setCard({ ...initialCard, name: '', id: '', team: '', rank: '', photo: '', signature: '', organization: card.organization, subtitle: card.subtitle, returnText: card.returnText, authority: card.authority, role: card.role }); setOpenSection('athlete'); setNotice('New card started. Add your athlete’s details.'); }
+  function newCard() { setCard({ ...initialCard, name: '', id: '', team: '', rank: '', photo: '', signature: '', logo: card.logo, organization: card.organization, subtitle: card.subtitle, returnText: card.returnText, authority: card.authority, role: card.role }); setOpenSection('athlete'); setNotice('New card started. Add your athlete’s details.'); }
   function field(label: string, key: keyof CardDetails, type = 'text', hint?: string) {
     return <label className="field"><span>{label}</span><input type={type} value={card[key]} onChange={(event) => update(key, event.target.value)} placeholder={hint ?? label} maxLength={key === 'name' || key === 'organization' ? 48 : 65} /></label>;
   }
@@ -98,6 +99,8 @@ function Index() {
             </div>}</div>
             <div className="editor-section">{sectionHeader('organization', '02', 'Organization & signature', ShieldCheck)}{openSection === 'organization' && <div className="section-body">
               {field('Organization name', 'organization')}{field('Card subtitle', 'subtitle')}
+              <div className="photo-upload"><div className="photo-thumb logo-thumb">{card.logo ? <img src={card.logo} alt="Organization logo" /> : <ShieldCheck size={26} />}</div><div><button className="upload-button" onClick={() => logoRef.current?.click()}><Upload size={14} />Upload logo</button><p>JPG, PNG or WebP · Max 5 MB</p>{card.logo && <button className="text-button" onClick={() => update('logo', '')}>Remove logo</button>}</div></div>
+              <input ref={logoRef} className="hidden" aria-label="Upload organization logo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0], 'logo')} />
               <label className="field"><span>Return instructions</span><textarea value={card.returnText} maxLength={220} rows={4} onChange={(e) => update('returnText', e.target.value)} /></label>
               {field('Authorized by', 'authority')}{field('Authority title', 'role')}
               <button className="button secondary w-full" onClick={() => signatureRef.current?.click()}><ImagePlus size={16} />{card.signature ? 'Replace signature' : 'Upload signature'}</button><p className="field-hint">Use a transparent PNG for the best result.</p>
@@ -109,7 +112,7 @@ function Index() {
           </section>
           <section className="preview-panel"><div className="preview-heading"><h2>Live preview</h2><span className="live-pill"><span />Updates as you edit</span></div>
             <div className="preview-stage"><div className="card-side-label"><span>FRONT SIDE</span><span>01 / 02</span></div>
-              <div className={`id-card ${theme}`} ref={frontRef} data-testid="card-front"><div className="card-header"><div className="card-organization">{card.organization || 'YOUR ORGANIZATION'}</div><div className="card-subtitle">{card.subtitle || 'ATHLETE IDENTIFICATION'}</div></div><div className="card-front-content"><div className="card-portrait">{card.photo ? <img src={card.photo} alt="Card portrait" width={88} height={108} fetchPriority="high" /> : <UserRound size={40} />}</div><div className="athlete-card-details"><h3>{card.name || 'Athlete name'}</h3><div className="card-team">{card.team || 'Team / club'}</div><div className="card-rank">{card.rank || 'Rank / belt'}</div><div className="card-sport">{card.sport || 'Sport'}</div><div className="card-id">{card.id || 'ATH-0000'}</div></div><div className="card-qr">{qr && <img src={qr} alt="Athlete QR code" width={96} height={96} />}<span>ATHLETE ID</span></div></div><div className="card-footer"><span>ATHLETE IDENTIFICATION CARD</span><span>{card.expiry ? `VALID UNTIL ${formatExpiry(card.expiry).toUpperCase()}` : 'MEMBER CARD'}</span></div></div>
+              <div className={`id-card ${theme}`} ref={frontRef} data-testid="card-front"><div className="card-header"><div className="card-brand">{card.logo && <img className="card-logo" src={card.logo} alt="Organization logo" />}<div><div className="card-organization">{card.organization || 'YOUR ORGANIZATION'}</div><div className="card-subtitle">{card.subtitle || 'ATHLETE IDENTIFICATION'}</div></div></div></div><div className="card-front-content"><div className="card-portrait">{card.photo ? <img src={card.photo} alt="Card portrait" width={88} height={108} fetchPriority="high" /> : <UserRound size={40} />}</div><div className="athlete-card-details"><h3>{card.name || 'Athlete name'}</h3><div className="card-team">{card.team || 'Team / club'}</div><div className="card-rank">{card.rank || 'Rank / belt'}</div><div className="card-sport">{card.sport || 'Sport'}</div><div className="card-id">{card.id || 'ATH-0000'}</div></div><div className="card-qr">{qr && <img src={qr} alt="Athlete QR code" width={96} height={96} />}<span>ATHLETE ID</span></div></div><div className="card-footer"><span>ATHLETE IDENTIFICATION CARD</span><span>{card.expiry ? `VALID UNTIL ${formatExpiry(card.expiry).toUpperCase()}` : 'MEMBER CARD'}</span></div></div>
               <div className="card-side-label back-label"><span>BACK SIDE</span><span>02 / 02</span></div>
               <div className={`id-card card-back ${theme}`} ref={backRef} data-testid="card-back"><div className="back-property">{card.returnText}</div><div className="back-content"><div className="back-emblem"><ShieldCheck size={27} strokeWidth={1.4} /><span>PART OF THE TEAM.<br />PROUD TO BELONG.</span></div><div className="signature-block"><div className="signature-space">{card.signature && <img src={card.signature} alt="Authorized signature" width={126} height={40} />}</div><strong>{card.authority || 'Authorized signatory'}</strong><span>{card.role || 'Authority title'}</span><div className="back-expiry">DATE OF EXPIRY<strong>{formatExpiry(card.expiry)}</strong></div></div></div><div className="back-stripe"><span /><span /><span /></div></div>
               <div className="size-caption"><CreditCard size={14} />85.6 × 54 mm<span>·</span>Standard wallet size</div>
