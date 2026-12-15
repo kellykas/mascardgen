@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ArrowRight, BadgeCheck, Check, ChevronDown, CircleHelp, CreditCard, FileImage, FileText, Fingerprint, ImagePlus, Info, Layers2, LayoutTemplate, LockKeyhole, MoreHorizontal, Plus, Printer, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles, Upload, UserRound, X } from 'lucide-react';
 import QRCode from 'qrcode';
 import samplePhotoUrl from '../assets/sample-athlete.png';
-import { cardQrPayload, formatExpiry, type CardDetails } from '../lib/card-model';
+import sampleLogoUrl from '../assets/sample-logo.png';
+import { cardQrPayload, formatExpiry, formatNumericDate, type CardDetails } from '../lib/card-model';
 import { exportCard } from '../lib/card-export';
 
 export const Route = createFileRoute('/')({
@@ -19,11 +20,27 @@ export const Route = createFileRoute('/')({
 });
 
 const initialCard: CardDetails = {
-  name: 'Masereka Noel', id: 'ATH-0026', sport: 'Judo', team: 'National Judo Team', rank: 'Black belt · 3rd Dan', expiry: '2027-12-31',
-  organization: 'YOUR SPORTS ORGANIZATION', subtitle: 'PHYSICAL FITNESS & SPORTS',
+  name: 'MUKWANA KARIM', id: 'UTF/R/00023', sport: 'Taekwon-Do', team: 'Uganda Taekwon-Do Federation', rank: '', sex: 'M', dateOfBirth: '1989-05-03', technicalLevel: '', dateOfIssue: '2026-12-15', expiry: '2027-12-31',
+  organization: 'UGANDA TAEKWON-DO FEDERATION', subtitle: 'OFFICIALS LICENSE 2026',
   returnText: 'This card is the property of your sports organization.\nIf found, please return to the issuing organization.',
-  authority: 'Alex Morgan', role: 'Director of Sports', photo: samplePhotoUrl, signature: '', logo: '',
+  authority: 'Alex Morgan', role: 'Director of Sports', photo: samplePhotoUrl, signature: '', logo: sampleLogoUrl,
 };
+
+function UgandaFlag() {
+  return <svg className="fc-flag" viewBox="0 0 200 130" aria-hidden="true" focusable="false">
+    <rect width="200" height="130" fill="#000" />
+    <rect y="21.67" width="200" height="21.66" fill="#fcdc04" />
+    <rect y="43.33" width="200" height="21.67" fill="#d90000" />
+    <rect y="65" width="200" height="21.67" fill="#000" />
+    <rect y="86.67" width="200" height="21.66" fill="#fcdc04" />
+    <rect y="108.33" width="200" height="21.67" fill="#d90000" />
+    <circle cx="100" cy="65" r="26" fill="#fff" />
+    <path d="M90 67c5-2 10-3 16-1 1-6 6-11 12-12l2 5c-4 1-7 4-8 8 4 1 7 4 8 8-7 3-16 3-24 1-4-1-7-4-6-9z" fill="#9b9b9b" stroke="#444" strokeWidth="1.6" />
+    <path d="M104 57c1-5 4-10 8-13l8 2-7 3c-1 4-3 8-5 11z" fill="#b0b0b0" stroke="#444" strokeWidth="1.4" />
+    <path d="M107 47l-6 1 5-3z" fill="#111" />
+    <path d="M114 44l3-4 2 5z" fill="#d61f26" />
+  </svg>;
+}
 
 function Index() {
   const hydrated = useHydrated();
@@ -65,7 +82,7 @@ function Index() {
     catch { setNotice('We couldn’t export the card. Please try again.'); }
     finally { setBusy(false); }
   }
-  function newCard() { setCard({ ...initialCard, name: '', id: '', team: '', rank: '', photo: '', signature: '', logo: card.logo, organization: card.organization, subtitle: card.subtitle, returnText: card.returnText, authority: card.authority, role: card.role }); setOpenSection('athlete'); setNotice('New card started. Add your athlete’s details.'); }
+  function newCard() { setCard({ ...initialCard, name: '', id: '', team: '', rank: '', sex: '', dateOfBirth: '', technicalLevel: '', dateOfIssue: '', photo: '', signature: '', logo: card.logo, organization: card.organization, subtitle: card.subtitle, returnText: card.returnText, authority: card.authority, role: card.role }); setOpenSection('athlete'); setNotice('New card started. Add your athlete’s details.'); }
   function field(label: string, key: keyof CardDetails, type = 'text', hint?: string) {
     return <label className="field"><span>{label}</span><input type={type} value={card[key]} onChange={(event) => update(key, event.target.value)} placeholder={hint ?? label} maxLength={key === 'name' || key === 'organization' ? 48 : 65} /></label>;
   }
@@ -95,9 +112,11 @@ function Index() {
               <div className="photo-upload"><div className="photo-thumb logo-thumb">{card.logo ? <img src={card.logo} alt="Organization logo" /> : <ShieldCheck size={26} />}</div><div><button className="upload-button" onClick={() => logoRef.current?.click()}><Upload size={14} />Upload logo</button><p>JPG, PNG or WebP · Max 5 MB</p>{card.logo && <button className="text-button" onClick={() => update('logo', '')}>Remove logo</button>}</div></div>
               <input ref={logoRef} className="hidden" aria-label="Upload organization logo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0], 'logo')} />
               {field('Full name', 'name')}
+              <div className="field-row">{field('Sex', 'sex')}{field('Date of birth', 'dateOfBirth', 'date')}</div>
               {field('Athlete ID', 'id')}<div className="field-hint"><Fingerprint size={12} />A unique identifier for this athlete.</div>
-              <div className="field-row">{field('Sport / discipline', 'sport')}{field('Expiry date', 'expiry', 'date')}</div>
-              {field('Team / club', 'team')}{field('Rank / belt', 'rank')}
+              <div className="field-row">{field('Belt level', 'rank')}{field('Technical level', 'technicalLevel')}</div>
+              <div className="field-row">{field('Date of issue', 'dateOfIssue', 'date')}{field('Expiry date', 'expiry', 'date')}</div>
+              {field('Sport / discipline', 'sport')}{field('Team / club', 'team')}
               <div className="mini-tip"><Info size={15} /><span>Your details appear on the card as you type.</span></div>
             </div>}</div>
             <div className="editor-section">{sectionHeader('organization', '02', 'Organization & signature', ShieldCheck)}{openSection === 'organization' && <div className="section-body">
@@ -113,7 +132,28 @@ function Index() {
           </section>
           <section className="preview-panel"><div className="preview-heading"><h2>Live preview</h2><span className="live-pill"><span />Updates as you edit</span></div>
             <div className="preview-stage"><div className="card-side-label"><span>FRONT SIDE</span><span>01 / 02</span></div>
-              <div className={`id-card ${theme}`} ref={frontRef} data-testid="card-front"><div className="card-header"><div className="card-brand">{card.logo && <img className="card-logo" src={card.logo} alt="Organization logo" />}<div><div className="card-organization">{card.organization || 'YOUR ORGANIZATION'}</div><div className="card-subtitle">{card.subtitle || 'ATHLETE IDENTIFICATION'}</div></div></div></div><div className="card-front-content"><div className="card-portrait">{card.photo ? <img src={card.photo} alt="Card portrait" width={88} height={108} fetchPriority="high" /> : <UserRound size={40} />}</div><div className="athlete-card-details"><h3>{card.name || 'Athlete name'}</h3><div className="card-team">{card.team || 'Team / club'}</div><div className="card-rank">{card.rank || 'Rank / belt'}</div><div className="card-sport">{card.sport || 'Sport'}</div><div className="card-id">{card.id || 'ATH-0000'}</div></div><div className="card-qr">{qr && <img src={qr} alt="Athlete QR code" width={96} height={96} />}<span>ATHLETE ID</span></div></div><div className="card-footer"><span>ATHLETE IDENTIFICATION CARD</span><span>{card.expiry ? `VALID UNTIL ${formatExpiry(card.expiry).toUpperCase()}` : 'MEMBER CARD'}</span></div></div>
+              <div className={`id-card card-front ${theme}`} ref={frontRef} data-testid="card-front">
+                {card.logo && <img className="fc-watermark" src={card.logo} alt="" aria-hidden="true" />}
+                <div className="fc-top">
+                  <div className="fc-logo">{card.logo ? <img src={card.logo} alt="Organization logo" /> : <span>LOGO</span>}</div>
+                  <div className="fc-heading"><div className="fc-org">{card.organization || 'YOUR ORGANIZATION'}</div><div className="fc-rule" /></div>
+                  <UgandaFlag />
+                </div>
+                <div className="fc-license">{card.subtitle || 'OFFICIALS LICENSE'}</div>
+                <div className="fc-idnumber"><span>ID Number :</span><strong>{card.id || 'ATH-0000'}</strong></div>
+                <div className="fc-photo">{card.photo ? <img src={card.photo} alt="Card portrait" width={88} height={108} fetchPriority="high" /> : <UserRound size={40} />}</div>
+                <div className="fc-details">
+                  <div className="fc-row"><span>Name:</span><strong>{card.name || 'Athlete name'}</strong></div>
+                  <div className="fc-row"><span>Sex :</span><strong>{card.sex}</strong></div>
+                  <div className="fc-row"><span>Date of Birth :</span><strong>{formatNumericDate(card.dateOfBirth)}</strong></div>
+                  <div className="fc-row"><span>Belt Level :</span><strong>{card.rank}</strong></div>
+                  <div className="fc-row"><span>Technical Level :</span><strong>{card.technicalLevel}</strong></div>
+                </div>
+                <div className="fc-qr">{qr && <img src={qr} alt="Athlete QR code" width={96} height={96} />}</div>
+                <div className="fc-signature">{card.signature && <img src={card.signature} alt="Holder signature" />}<span>Holder’s Signature</span></div>
+                <div className="fc-issue"><span>Date of Issue</span><strong>{formatNumericDate(card.dateOfIssue)}</strong></div>
+                <div className="fc-bar" />
+              </div>
               <div className="card-side-label back-label"><span>BACK SIDE</span><span>02 / 02</span></div>
               <div className={`id-card card-back ${theme}`} ref={backRef} data-testid="card-back"><div className="back-property">{card.returnText}</div><div className="back-content"><div className="back-emblem"><ShieldCheck size={27} strokeWidth={1.4} /><span>PART OF THE TEAM.<br />PROUD TO BELONG.</span></div><div className="signature-block"><div className="signature-space">{card.signature && <img src={card.signature} alt="Authorized signature" width={126} height={40} />}</div><strong>{card.authority || 'Authorized signatory'}</strong><span>{card.role || 'Authority title'}</span><div className="back-expiry">DATE OF EXPIRY<strong>{formatExpiry(card.expiry)}</strong></div></div></div><div className="back-stripe"><span /><span /><span /></div></div>
               <div className="size-caption"><CreditCard size={14} />85.6 × 54 mm<span>·</span>Standard wallet size</div>
