@@ -91,6 +91,9 @@ function Index() {
               <label className="field"><span>Athlete photo <span className="optional">Optional</span></span></label>
               <div className="photo-upload"><div className="photo-thumb">{card.photo ? <img src={card.photo} alt="Athlete photo" width={64} height={74} /> : <UserRound size={26} />}</div><div><button className="upload-button" onClick={() => photoRef.current?.click()}><Upload size={14} />Upload photo</button><p>JPG, PNG or WebP · Max 5 MB</p>{card.photo && <button className="text-button" onClick={() => update('photo', '')}>Remove photo</button>}</div></div>
               <input ref={photoRef} className="hidden" aria-label="Upload athlete photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0], 'photo')} />
+              <label className="field"><span>Organization logo <span className="optional">Optional</span></span></label>
+              <div className="photo-upload"><div className="photo-thumb logo-thumb">{card.logo ? <img src={card.logo} alt="Organization logo" /> : <ShieldCheck size={26} />}</div><div><button className="upload-button" onClick={() => logoRef.current?.click()}><Upload size={14} />Upload logo</button><p>JPG, PNG or WebP · Max 5 MB</p>{card.logo && <button className="text-button" onClick={() => update('logo', '')}>Remove logo</button>}</div></div>
+              <input ref={logoRef} className="hidden" aria-label="Upload organization logo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0], 'logo')} />
               {field('Full name', 'name')}
               {field('Athlete ID', 'id')}<div className="field-hint"><Fingerprint size={12} />A unique identifier for this athlete.</div>
               <div className="field-row">{field('Sport / discipline', 'sport')}{field('Expiry date', 'expiry', 'date')}</div>
@@ -99,8 +102,6 @@ function Index() {
             </div>}</div>
             <div className="editor-section">{sectionHeader('organization', '02', 'Organization & signature', ShieldCheck)}{openSection === 'organization' && <div className="section-body">
               {field('Organization name', 'organization')}{field('Card subtitle', 'subtitle')}
-              <div className="photo-upload"><div className="photo-thumb logo-thumb">{card.logo ? <img src={card.logo} alt="Organization logo" /> : <ShieldCheck size={26} />}</div><div><button className="upload-button" onClick={() => logoRef.current?.click()}><Upload size={14} />Upload logo</button><p>JPG, PNG or WebP · Max 5 MB</p>{card.logo && <button className="text-button" onClick={() => update('logo', '')}>Remove logo</button>}</div></div>
-              <input ref={logoRef} className="hidden" aria-label="Upload organization logo" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0], 'logo')} />
               <label className="field"><span>Return instructions</span><textarea value={card.returnText} maxLength={220} rows={4} onChange={(e) => update('returnText', e.target.value)} /></label>
               {field('Authorized by', 'authority')}{field('Authority title', 'role')}
               <button className="button secondary w-full" onClick={() => signatureRef.current?.click()}><ImagePlus size={16} />{card.signature ? 'Replace signature' : 'Upload signature'}</button><p className="field-hint">Use a transparent PNG for the best result.</p>
