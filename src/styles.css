@@ -115,9 +115,12 @@
   --studio-card-text: oklch(0.24 0.025 260);
   --studio-card-muted: oklch(0.55 0.018 260);
   --studio-card-line: oklch(0.92 0.004 260);
-  --studio-midnight: oklch(0.23 0.028 260);
+  --studio-midnight: oklch(0.29 0.14 275);
   --studio-forest: oklch(0.36 0.064 168);
   --studio-ocean: oklch(0.42 0.095 243);
+  --studio-crimson: oklch(0.45 0.19 25);
+  --studio-violet: oklch(0.42 0.18 300);
+  --studio-amber: oklch(0.72 0.16 75);
   --studio-gold: oklch(0.86 0.145 87);
   --studio-red: oklch(0.55 0.19 27);
   --studio-card-shadow: 0 12px 24px oklch(0.25 0.02 250 / 0.09), 0 2px 6px oklch(0.25 0.02 250 / 0.05);
@@ -259,6 +262,9 @@ h1 { margin: 10px 0 9px; font-family: var(--font-display); font-weight: 750; fon
 .midnight { --card-header: var(--studio-midnight); }
 .forest { --card-header: var(--studio-forest); }
 .ocean { --card-header: var(--studio-ocean); }
+.crimson { --card-header: var(--studio-crimson); }
+.violet { --card-header: var(--studio-violet); }
+.amber { --card-header: var(--studio-amber); }
 .theme-option { background: var(--card-header); display: grid; place-items: center; }
 .preview-heading { display: flex; justify-content: space-between; align-items: center; padding: 2px 0 17px; }
 .live-pill { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); background: var(--studio-soft); font-size: 9px; padding: 6px 9px; border-radius: 20px; }
@@ -268,8 +274,20 @@ h1 { margin: 10px 0 9px; font-family: var(--font-display); font-weight: 750; fon
 .card-side-label span:last-child { letter-spacing: 1px; opacity: .7; font-size: 8px; }
 .id-card { width: 100%; aspect-ratio: 85.6 / 54; background: var(--studio-card-paper); color: var(--studio-card-text); border-radius: 10px; box-shadow: var(--studio-card-shadow); overflow: hidden; display: flex; flex-direction: column; container-type: inline-size; }
 .logo-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.flag-thumb { display: grid; place-items: center; }
+.signature-thumb { display: grid; place-items: center; }
+.signature-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.flag-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
 .card-front { position: relative; background: #f4f4f4; color: #111; font-family: Arial, Helvetica, sans-serif; }
-.fc-watermark { position: absolute; left: 27cqw; top: 17.5cqw; width: 53cqw; height: 33cqw; object-fit: contain; opacity: .1; pointer-events: none; }
+.fc-watermark { position: absolute; width: 53cqw; height: 33cqw; object-fit: contain; pointer-events: none; transform-origin: center; left: 27cqw; top: 17.5cqw; }
+.fc-watermark.wm-x-left { left: 8cqw; }
+.fc-watermark.wm-x-right { left: 42cqw; }
+.fc-watermark.wm-y-top { top: 10.5cqw; }
+.fc-watermark.wm-y-bottom { top: 26cqw; }
+.range-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.range-field > span { font-size: 11px; font-weight: 600; display: flex; justify-content: space-between; }
+.range-field strong { font-weight: 600; color: var(--primary); }
+.range-field input[type="range"] { width: 100%; accent-color: var(--primary); }
 .fc-top { position: absolute; top: 2cqw; left: 2.3cqw; right: 2.3cqw; height: 9.6cqw; display: grid; grid-template-columns: 17.6cqw minmax(0, 1fr) 12.7cqw; gap: 1.4cqw; align-items: start; }
 .fc-logo { height: 9.5cqw; display: flex; align-items: center; justify-content: flex-start; }
 .fc-logo img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: left center; }
@@ -277,7 +295,7 @@ h1 { margin: 10px 0 9px; font-family: var(--font-display); font-weight: 750; fon
 .fc-heading { min-width: 0; text-align: center; padding-top: .15cqw; }
 .fc-org { font-family: 'Oswald', 'Arial Narrow', Arial, sans-serif; font-weight: 700; font-size: 4.15cqw; line-height: 1.12; color: #0b0b0b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fc-rule { height: .26cqw; background: #111; margin-top: 1.4cqw; }
-.fc-flag { width: 12.7cqw; height: 8.25cqw; justify-self: end; display: block; }
+.fc-flag { width: 12.7cqw; height: 8.25cqw; justify-self: end; display: block; object-fit: cover; }
 .fc-license { position: absolute; top: 9.7cqw; left: 0; right: 0; padding: 0 4cqw; text-align: center; font-size: 3.35cqw; line-height: 1.12; font-weight: 700; letter-spacing: .035em; color: #d51d25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fc-idnumber { position: absolute; top: 14.15cqw; left: 0; right: 0; text-align: center; font-size: 2.5cqw; line-height: 1.15; font-weight: 700; white-space: nowrap; }
 .fc-idnumber span { color: #1d2178; }
@@ -288,7 +306,7 @@ h1 { margin: 10px 0 9px; font-family: var(--font-display); font-weight: 750; fon
 .fc-row { display: flex; align-items: baseline; gap: .65cqw; font-size: 3.55cqw; line-height: 1.15; white-space: nowrap; overflow: hidden; }
 .fc-row span { flex-shrink: 0; color: #111; }
 .fc-row strong { min-width: 0; color: #2433a5; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
-.fc-qr { position: absolute; top: 20.9cqw; right: 3.3cqw; width: 16.6cqw; height: 16.6cqw; background: #fff; }
+.fc-qr { position: absolute; top: 20.9cqw; right: 3.3cqw; width: 20cqw; height: 20cqw; background: #fff; }
 .fc-qr img { width: 100%; height: 100%; display: block; }
 .fc-signature { position: absolute; left: 7.7cqw; bottom: 5.7cqw; display: flex; flex-direction: column; align-items: flex-start; gap: .5cqw; }
 .fc-signature img { max-width: 19cqw; max-height: 5.2cqw; object-fit: contain; }
@@ -296,7 +314,7 @@ h1 { margin: 10px 0 9px; font-family: var(--font-display); font-weight: 750; fon
 .fc-issue { position: absolute; top: 52.7cqw; right: 11.4cqw; text-align: right; line-height: 1.1; color: #111; }
 .fc-issue span { display: block; font-size: 2.45cqw; }
 .fc-issue strong { display: block; font-size: 2.55cqw; font-weight: 700; margin-top: 1.15cqw; }
-.fc-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4.05cqw; background: #1e1a88; }
+.fc-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4.05cqw; background: var(--card-header); }
 .back-label { margin-top: 26px; }
 .card-back { padding: 5.7% 6% 0; position: relative; }
 .back-property { text-align: center; text-transform: uppercase; white-space: pre-line; font-size: 2.05cqw; font-weight: 650; line-height: 1.75; overflow-wrap: anywhere; }
