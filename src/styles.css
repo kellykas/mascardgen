@@ -279,7 +279,15 @@ h1 { margin: 10px 0 9px; font-family: var(--font-display); font-weight: 750; fon
 .signature-thumb img { width: 100%; height: 100%; object-fit: contain; }
 .flag-thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 4px; }
 .card-front { position: relative; background: #f4f4f4; color: #111; font-family: Arial, Helvetica, sans-serif; }
-.fc-watermark { position: absolute; left: 27cqw; top: 17.5cqw; width: 53cqw; height: 33cqw; object-fit: contain; opacity: .1; pointer-events: none; }
+.fc-watermark { position: absolute; width: 53cqw; height: 33cqw; object-fit: contain; pointer-events: none; left: 27cqw; top: 17.5cqw; }
+.fc-watermark.wm-x-left { left: 8cqw; }
+.fc-watermark.wm-x-right { left: 42cqw; }
+.fc-watermark.wm-y-top { top: 10.5cqw; }
+.fc-watermark.wm-y-bottom { top: 26cqw; }
+.range-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.range-field > span { font-size: 11px; font-weight: 600; display: flex; justify-content: space-between; }
+.range-field strong { font-weight: 600; color: var(--primary); }
+.range-field input[type="range"] { width: 100%; accent-color: var(--primary); }
 .fc-top { position: absolute; top: 2cqw; left: 2.3cqw; right: 2.3cqw; height: 9.6cqw; display: grid; grid-template-columns: 17.6cqw minmax(0, 1fr) 12.7cqw; gap: 1.4cqw; align-items: start; }
 .fc-logo { height: 9.5cqw; display: flex; align-items: center; justify-content: flex-start; }
 .fc-logo img { max-width: 100%; max-height: 100%; object-fit: contain; object-position: left center; }
