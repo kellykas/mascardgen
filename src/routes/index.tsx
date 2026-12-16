@@ -1,7 +1,13 @@
 import { createFileRoute, useHydrated } from '@tanstack/react-router';
 import { useEffect, useRef, useState } from 'react';
-import { ArrowDownToLine, ArrowRight, BadgeCheck, Check, ChevronDown, CircleHelp, CreditCard, FileImage, FileText, Fingerprint, ImagePlus, Info, Layers2, LayoutTemplate, LockKeyhole, MoreHorizontal, Plus, Printer, RotateCcw, ShieldCheck, SlidersHorizontal, Sparkles, Type, Upload, UserRound, X } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
+import { ArrowDownToLine, ArrowRight, Check, ChevronDown, CircleHelp, CreditCard, Fingerprint, FolderOpen, ImagePlus, Info, Layers2, LayoutTemplate, LockKeyhole, LogOut, Plus, Printer, Save, ShieldCheck, SlidersHorizontal, Sparkles, Type, Upload, UserRound, X } from 'lucide-react';
 import QRCode from 'qrcode';
+import { supabase } from '@/integrations/supabase/client';
+import { AuthDialog } from '@/components/auth-dialog';
+import { SavedCardsDialog } from '@/components/saved-cards-dialog';
+import { useAuth } from '@/lib/auth-context';
+import { loadSavedCard, saveSavedCard } from '@/lib/saved-cards';
 import samplePhotoUrl from '../assets/sample-athlete.png';
 import sampleLogoUrl from '../assets/sample-logo.png';
 import { cardQrPayload, formatExpiry, formatNumericDate, type CardDetails } from '../lib/card-model';
@@ -58,6 +64,8 @@ function UgandaFlag() {
 
 function Index() {
   const hydrated = useHydrated();
+  const { user, authReady } = useAuth();
+  const queryClient = useQueryClient();
   const [card, setCard] = useState<CardDetails>(initialCard);
   const [qr, setQr] = useState('');
   const [theme, setTheme] = useState('midnight');
@@ -70,6 +78,11 @@ function Index() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState('');
   const [help, setHelp] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
+  const [savedOpen, setSavedOpen] = useState(false);
+  const [saveBusy, setSaveBusy] = useState(false);
+  const [cardLoading, setCardLoading] = useState(false);
+  const [savedCardId, setSavedCardId] = useState<string | null>(null);
   const [openSection, setOpenSection] = useState('athlete');
   const frontRef = useRef<HTMLDivElement>(null);
   const backRef = useRef<HTMLDivElement>(null);
@@ -88,6 +101,61 @@ function Index() {
     return () => { active = false; };
   }, [qrPayload]);
 
+  useEffect(() => {
+    if (user) setAuthOpen(false);
+  }, [user]);
+
+  function openSavedCards() {
+    if (!user) { setAuthOpen(true); return; }
+    setSavedOpen(true);
+  }
+
+  async function saveCurrentCard() {
+    if (!user) { setAuthOpen(true); return; }
+    setSaveBusy(true);
+    setNotice('');
+    try {
+      const id = await saveSavedCard(savedCardId, card, { theme, wmStrength, wmSize, wmX, wmY }, user.id);
+      setSavedCardId(id);
+      await queryClient.invalidateQueries({ queryKey: ['saved-cards', user.id] });
+      setNotice(savedCardId ? 'Your saved card has been updated.' : 'Your card and images are saved privately.');
+    } catch {
+      setNotice('We couldn’t save your card. Please check your connection and try again.');
+    } finally {
+      setSaveBusy(false);
+    }
+  }
+
+  async function openCard(id: string) {
+    setCardLoading(true);
+    setNotice('');
+    try {
+      const saved = await loadSavedCard(id);
+      setCard(saved.card);
+      setTheme(saved.design.theme);
+      setWmStrength(saved.design.wmStrength);
+      setWmSize(saved.design.wmSize);
+      setWmX(saved.design.wmX);
+      setWmY(saved.design.wmY);
+      setSavedCardId(saved.id);
+      setSavedOpen(false);
+      setNotice('Saved card opened. Your changes won’t be stored until you update it.');
+    } catch {
+      setNotice('We couldn’t open that card. Please try again.');
+    } finally {
+      setCardLoading(false);
+    }
+  }
+
+  async function signOut() {
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await supabase.auth.signOut();
+    setSavedCardId(null);
+    setSavedOpen(false);
+    setNotice('You’re signed out. Your current design is still here, but new changes won’t be saved.');
+  }
+
   function update(key: keyof CardDetails, value: string) { setCard((current) => ({ ...current, [key]: value })); setNotice(''); }
   function upload(file: File | undefined, key: 'photo' | 'signature' | 'holderSignature' | 'logo' | 'flag' | 'watermark') {
     if (!file) return;
@@ -105,7 +173,7 @@ function Index() {
     catch { setNotice('We couldn’t export the card. Please try again.'); }
     finally { setBusy(false); }
   }
-  function newCard() { setCard({ ...initialCard, name: '', id: '', team: '', rank: '', sex: '', dateOfBirth: '', technicalLevel: '', dateOfIssue: '', photo: '', signature: '', holderSignature: '', logo: card.logo, flag: card.flag, watermark: card.watermark, organization: card.organization, subtitle: card.subtitle, backTitle: card.backTitle, expiryLabel: card.expiryLabel, idLabel: card.idLabel, nameLabel: card.nameLabel, sexLabel: card.sexLabel, dobLabel: card.dobLabel, beltLabel: card.beltLabel, technicalLabel: card.technicalLabel, signatureLabel: card.signatureLabel, issueLabel: card.issueLabel, returnText: card.returnText, authority: card.authority, role: card.role }); setOpenSection('athlete'); setNotice('New card started. Add your athlete’s details.'); }
+  function newCard() { setCard({ ...initialCard, name: '', id: '', team: '', rank: '', sex: '', dateOfBirth: '', technicalLevel: '', dateOfIssue: '', photo: '', signature: '', holderSignature: '', logo: card.logo, flag: card.flag, watermark: card.watermark, organization: card.organization, subtitle: card.subtitle, backTitle: card.backTitle, expiryLabel: card.expiryLabel, idLabel: card.idLabel, nameLabel: card.nameLabel, sexLabel: card.sexLabel, dobLabel: card.dobLabel, beltLabel: card.beltLabel, technicalLabel: card.technicalLabel, signatureLabel: card.signatureLabel, issueLabel: card.issueLabel, returnText: card.returnText, authority: card.authority, role: card.role }); setSavedCardId(null); setOpenSection('athlete'); setNotice('New card started. Add your athlete’s details.'); }
   function field(label: string, key: keyof CardDetails, type = 'text', hint?: string) {
     return <label className="field"><span>{label}</span><input type={type} value={card[key]} onChange={(event) => update(key, event.target.value)} placeholder={hint ?? label} maxLength={key === 'name' || key === 'organization' ? 48 : 65} /></label>;
   }
@@ -117,14 +185,15 @@ function Index() {
     <aside className="sidebar">
       <a href="/" className="brand"><span className="brand-icon"><CreditCard size={23} /></span><span>Athlete ID<span className="brand-sub">STUDIO</span></span></a>
       <div className="workspace-label">YOUR WORKSPACE</div>
-      <button className="nav-item active" onClick={() => setHelp(false)}><LayoutTemplate size={19} />Card editor<span className="nav-dot" /></button>
+      <button className="nav-item active" onClick={() => { setHelp(false); setSavedOpen(false); }}><LayoutTemplate size={19} />Card editor<span className="nav-dot" /></button>
+      <button className="nav-item" onClick={openSavedCards}><FolderOpen size={19} />Saved cards</button>
       <div className="sidebar-note"><div className="note-icon"><Sparkles size={19} /></div><h3>A little card.<br />A big identity.</h3><p>Give every athlete a card they’re proud to carry.</p><span>Made for your team <ArrowRight size={14} /></span></div>
-      <div className="sidebar-bottom"><button className="nav-item" onClick={() => setHelp(true)}><CircleHelp size={19} />How it works<ArrowRight size={15} /></button><div className="workspace-user"><div className="avatar">AS</div><div><strong>Your workspace</strong><span>Personal card studio</span></div><MoreHorizontal size={18} /></div></div>
+      <div className="sidebar-bottom"><button className="nav-item" onClick={() => setHelp(true)}><CircleHelp size={19} />How it works<ArrowRight size={15} /></button><button className="workspace-user" onClick={user ? signOut : () => setAuthOpen(true)}><div className="avatar">{user ? (user.email?.[0] ?? 'A').toUpperCase() : 'AS'}</div><div><strong>{user ? 'Your account' : 'Your workspace'}</strong><span>{user ? (user.email ?? 'Signed in') : 'Sign in to save cards'}</span></div>{user ? <LogOut size={17} /> : <ArrowRight size={16} />}</button></div>
     </aside>
     <div className="main-shell">
-      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span><strong>Card editor</strong></div><div className="topbar-right"><span className="private-label"><LockKeyhole size={13} />Private by design</span><button className="help-circle" aria-label="Open help" onClick={() => setHelp(true)}><CircleHelp size={19} /></button><div className="avatar small">AS</div></div></header>
+      <header className="topbar"><div className="breadcrumb">Workspace <span>/</span><strong>Card editor</strong></div><div className="topbar-right"><span className="private-label"><LockKeyhole size={13} />{user ? 'Saved privately' : 'Private by design'}</span><button className="help-circle" aria-label="Saved cards" onClick={openSavedCards}><FolderOpen size={18} /></button><button className="help-circle" aria-label="Open help" onClick={() => setHelp(true)}><CircleHelp size={19} /></button>{authReady && (user ? <button className="account-button" onClick={signOut}><LogOut size={14} /><span>Sign out</span></button> : <button className="account-button" onClick={() => setAuthOpen(true)}>Sign in</button>)}<div className="avatar small">{user ? (user.email?.[0] ?? 'A').toUpperCase() : 'AS'}</div></div></header>
       <main className="main-content">
-        <div className="page-heading"><div><div className="eyebrow"><span />THE CARD WORKSHOP</div><h1>Great athletes. Great IDs.</h1><p>Create a professional athlete card, one detail at a time.</p></div><button className="button secondary new-card" onClick={newCard}><Plus size={17} />New card</button></div>
+        <div className="page-heading"><div><div className="eyebrow"><span />THE CARD WORKSHOP</div><h1>Great athletes. Great IDs.</h1><p>Create a professional athlete card, one detail at a time.</p></div><div className="page-actions"><button className="button secondary new-card" onClick={newCard}><Plus size={17} />New card</button><button className="button primary save-card" onClick={saveCurrentCard} disabled={!hydrated || saveBusy || cardLoading}><Save size={16} />{saveBusy ? 'Saving…' : savedCardId ? 'Update card' : 'Save card'}</button></div></div>
         <div className="editor-layout">
           <section className="editor-panel"><div className="panel-title"><div><h2>Make it yours</h2><p>The details behind the identity.</p></div><SlidersHorizontal size={20} /></div>
             <div className="editor-section">{sectionHeader('athlete', '01', 'Athlete details', UserRound)}{openSection === 'athlete' && <div className="section-body">
@@ -172,7 +241,7 @@ function Index() {
               <div className="field-row">{field('Signature label', 'signatureLabel')}{field('Issue date label', 'issueLabel')}</div>
               <div className="field-row">{field('Expiry label', 'expiryLabel')}</div>
             </div>}</div>
-            <div className="editor-bottom"><ShieldCheck size={14} />Your information stays in this session.</div>
+            <div className="editor-bottom"><ShieldCheck size={14} />{user ? 'Only cards you save are stored in your private account.' : 'Your information stays in this session until you save.'}</div>
           </section>
           <section className="preview-panel"><div className="preview-heading"><h2>Live preview</h2><span className="live-pill"><span />Updates as you edit</span></div>
             <div className="preview-stage"><div className="card-side-label"><span>FRONT SIDE</span><span>01 / 02</span></div>
@@ -205,9 +274,11 @@ function Index() {
             <div className="preview-tip"><Info size={17} /><p><strong>A perfect fit, every time.</strong> When printing, choose “Actual size” or 100% scale. Your card will fit a standard ID holder.</p></div>
           </section>
         </div>
-        <footer className="page-footer"><span>Athlete ID Studio <span>·</span> Made for people who move.</span><span><ShieldCheck size={13} />No account needed. No data stored.</span></footer>
+        <footer className="page-footer"><span>Athlete ID Studio <span>·</span> Made for people who move.</span><span><ShieldCheck size={13} />{user ? 'Saved cards are private to your account.' : 'Edit freely. Sign in only when you want to save.'}</span></footer>
       </main>
     </div>
-    {help && <div className="modal-overlay" onClick={() => setHelp(false)}><section className="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" onClick={(e) => e.stopPropagation()}><button className="modal-close" aria-label="Close help" onClick={() => setHelp(false)}><X size={20} /></button><span className="modal-icon"><CreditCard size={26} /></span><h2 id="help-title">From athlete to ID. In minutes.</h2><p>1. Add your athlete’s photo and details.</p><p>2. Open Organization & signature to add your organization, return instructions, and authorized signatory.</p><p>3. Choose a color under Card appearance.</p><p>4. Download a two-page, actual-size PDF or an image of either side. You can also print both sides on one sheet at 100% scale.</p><div className="mini-tip"><Info size={18} /><span>The QR code contains the athlete details, not a verification link. Cards are not saved; download before leaving.</span></div><button className="button primary" onClick={() => setHelp(false)}>Let’s make a card<ArrowRight size={16} /></button></section></div>}
+    <AuthDialog open={authOpen} onClose={() => setAuthOpen(false)} />
+    <SavedCardsDialog open={savedOpen} loadingCard={cardLoading} onClose={() => setSavedOpen(false)} onOpenCard={openCard} onDeleted={(id) => { if (savedCardId === id) { setSavedCardId(null); setNotice('The saved card was deleted. Your open copy is still here.'); } }} />
+    {help && <div className="modal-overlay" onClick={() => setHelp(false)}><section className="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title" onClick={(e) => e.stopPropagation()}><button className="modal-close" aria-label="Close help" onClick={() => setHelp(false)}><X size={20} /></button><span className="modal-icon"><CreditCard size={26} /></span><h2 id="help-title">From athlete to ID. In minutes.</h2><p>1. Add your athlete’s photo and details.</p><p>2. Open Organization & signature to add your organization, return instructions, and authorized signatory.</p><p>3. Choose a color under Card appearance.</p><p>4. Sign in and choose Save card to keep the design and images in your private account.</p><p>5. Download a two-page, actual-size PDF or an image of either side. You can also print both sides on one sheet at 100% scale.</p><div className="mini-tip"><Info size={18} /><span>The QR code contains the athlete details, not a verification link. Unsaved changes stay only in this session.</span></div><button className="button primary" onClick={() => setHelp(false)}>Let’s make a card<ArrowRight size={16} /></button></section></div>}
   </div>;
 }
