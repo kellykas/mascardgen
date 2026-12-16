@@ -26,6 +26,7 @@ export interface CardDetails {
   role: string;
   photo: string;
   signature: string;
+  holderSignature: string;
   logo: string;
   flag: string;
   watermark: string;

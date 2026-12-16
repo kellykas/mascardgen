@@ -25,7 +25,7 @@ const initialCard: CardDetails = {
   backTitle: 'ATHLETE IDENTIFICATION CARD', expiryLabel: 'DATE OF EXPIRY',
   idLabel: 'ID Number :', nameLabel: 'Name:', sexLabel: 'Sex :', dobLabel: 'Date of Birth :', beltLabel: 'Belt Level :', technicalLabel: 'Technical Level :', signatureLabel: 'Holder’s Signature', issueLabel: 'Date of Issue',
   returnText: 'This card is the property of your sports organization.\nIf found, please return to the issuing organization.',
-  authority: 'Alex Morgan', role: 'Director of Sports', photo: samplePhotoUrl, signature: '', logo: sampleLogoUrl, flag: 'uganda', watermark: sampleLogoUrl,
+  authority: 'Alex Morgan', role: 'Director of Sports', photo: samplePhotoUrl, signature: '', holderSignature: '', logo: sampleLogoUrl, flag: 'uganda', watermark: sampleLogoUrl,
 };
 
 function FlagIcon() {
@@ -71,6 +71,7 @@ function Index() {
   const backRef = useRef<HTMLDivElement>(null);
   const photoRef = useRef<HTMLInputElement>(null);
   const signatureRef = useRef<HTMLInputElement>(null);
+  const holderSignatureRef = useRef<HTMLInputElement>(null);
   const logoRef = useRef<HTMLInputElement>(null);
   const flagRef = useRef<HTMLInputElement>(null);
   const watermarkRef = useRef<HTMLInputElement>(null);
@@ -82,7 +83,7 @@ function Index() {
   }, [card.name, card.id, card.organization, card.sport, card.expiry]);
 
   function update(key: keyof CardDetails, value: string) { setCard((current) => ({ ...current, [key]: value })); setNotice(''); }
-  function upload(file: File | undefined, key: 'photo' | 'signature' | 'logo' | 'flag' | 'watermark') {
+  function upload(file: File | undefined, key: 'photo' | 'signature' | 'holderSignature' | 'logo' | 'flag' | 'watermark') {
     if (!file) return;
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) { setNotice('Please choose a JPG, PNG, or WebP image.'); return; }
     if (file.size > 5 * 1024 * 1024) { setNotice('Please choose an image smaller than 5 MB.'); return; }
@@ -98,7 +99,7 @@ function Index() {
     catch { setNotice('We couldn’t export the card. Please try again.'); }
     finally { setBusy(false); }
   }
-  function newCard() { setCard({ ...initialCard, name: '', id: '', team: '', rank: '', sex: '', dateOfBirth: '', technicalLevel: '', dateOfIssue: '', photo: '', signature: '', logo: card.logo, flag: card.flag, watermark: card.watermark, organization: card.organization, subtitle: card.subtitle, backTitle: card.backTitle, expiryLabel: card.expiryLabel, idLabel: card.idLabel, nameLabel: card.nameLabel, sexLabel: card.sexLabel, dobLabel: card.dobLabel, beltLabel: card.beltLabel, technicalLabel: card.technicalLabel, signatureLabel: card.signatureLabel, issueLabel: card.issueLabel, returnText: card.returnText, authority: card.authority, role: card.role }); setOpenSection('athlete'); setNotice('New card started. Add your athlete’s details.'); }
+  function newCard() { setCard({ ...initialCard, name: '', id: '', team: '', rank: '', sex: '', dateOfBirth: '', technicalLevel: '', dateOfIssue: '', photo: '', signature: '', holderSignature: '', logo: card.logo, flag: card.flag, watermark: card.watermark, organization: card.organization, subtitle: card.subtitle, backTitle: card.backTitle, expiryLabel: card.expiryLabel, idLabel: card.idLabel, nameLabel: card.nameLabel, sexLabel: card.sexLabel, dobLabel: card.dobLabel, beltLabel: card.beltLabel, technicalLabel: card.technicalLabel, signatureLabel: card.signatureLabel, issueLabel: card.issueLabel, returnText: card.returnText, authority: card.authority, role: card.role }); setOpenSection('athlete'); setNotice('New card started. Add your athlete’s details.'); }
   function field(label: string, key: keyof CardDetails, type = 'text', hint?: string) {
     return <label className="field"><span>{label}</span><input type={type} value={card[key]} onChange={(event) => update(key, event.target.value)} placeholder={hint ?? label} maxLength={key === 'name' || key === 'organization' ? 48 : 65} /></label>;
   }
@@ -133,15 +134,18 @@ function Index() {
               <div className="field-row">{field('Belt level', 'rank')}{field('Technical level', 'technicalLevel')}</div>
               <div className="field-row">{field('Date of issue', 'dateOfIssue', 'date')}{field('Expiry date', 'expiry', 'date')}</div>
               {field('Sport / discipline', 'sport')}{field('Team / club', 'team')}
+              <label className="field"><span>Holder’s signature <span className="optional">Optional</span></span></label>
+              <div className="photo-upload"><div className="photo-thumb signature-thumb">{card.holderSignature ? <img src={card.holderSignature} alt="Holder signature" /> : <ImagePlus size={26} />}</div><div><button className="upload-button" onClick={() => holderSignatureRef.current?.click()}><Upload size={14} />{card.holderSignature ? 'Replace signature' : 'Upload signature'}</button><p>JPG, PNG or WebP · Max 5 MB</p>{card.holderSignature && <button className="text-button" onClick={() => update('holderSignature', '')}>Remove signature</button>}</div></div>
+              <input ref={holderSignatureRef} className="hidden" aria-label="Upload holder signature image" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0], 'holderSignature')} />
               <div className="mini-tip"><Info size={15} /><span>Your details appear on the card as you type.</span></div>
             </div>}</div>
             <div className="editor-section">{sectionHeader('organization', '02', 'Organization & signature', ShieldCheck)}{openSection === 'organization' && <div className="section-body">
               {field('Organization name', 'organization')}{field('Card subtitle', 'subtitle')}
               <label className="field"><span>Return instructions</span><textarea value={card.returnText} maxLength={220} rows={4} onChange={(e) => update('returnText', e.target.value)} /></label>
               {field('Authorized by', 'authority')}{field('Authority title', 'role')}
-              <button className="button secondary w-full" onClick={() => signatureRef.current?.click()}><ImagePlus size={16} />{card.signature ? 'Replace signature' : 'Upload signature'}</button><p className="field-hint">Use a transparent PNG for the best result.</p>
-              {card.signature && <button className="text-button" onClick={() => update('signature', '')}>Remove signature</button>}
-              <input ref={signatureRef} className="hidden" aria-label="Upload signature image" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0], 'signature')} />
+              <button className="button secondary w-full" onClick={() => signatureRef.current?.click()}><ImagePlus size={16} />{card.signature ? 'Replace authorized signature' : 'Upload authorized signature'}</button><p className="field-hint">Use a transparent PNG for the best result.</p>
+              {card.signature && <button className="text-button" onClick={() => update('signature', '')}>Remove authorized signature</button>}
+              <input ref={signatureRef} className="hidden" aria-label="Upload authorized signature image" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0], 'signature')} />
             </div>}</div>
             <div className="editor-section">{sectionHeader('design', '03', 'Card appearance', Layers2)}{openSection === 'design' && <div className="section-body"><label className="field"><span>Header color</span></label><div className="theme-options">{['midnight', 'forest', 'ocean', 'crimson', 'violet', 'amber'].map((color) => <button key={color} className={`theme-option ${color} ${theme === color ? 'selected' : ''}`} aria-label={`${color} card theme`} aria-pressed={theme === color} onClick={() => setTheme(color)}>{theme === color && <Check size={18} />}</button>)}</div><p className="field-hint">A clean, two-sided layout inspired by your reference card.</p>
               <label className="field"><span>Flag image <span className="optional">Optional</span></span></label>
@@ -180,7 +184,7 @@ function Index() {
                   <div className="fc-row"><span>{card.technicalLabel || 'Technical Level :'}</span><strong>{card.technicalLevel}</strong></div>
                 </div>
                 <div className="fc-qr">{qr && <img src={qr} alt="Athlete QR code" width={96} height={96} />}</div>
-                <div className="fc-signature">{card.signature && <img src={card.signature} alt="Holder signature" />}<span>{card.signatureLabel || 'Holder’s Signature'}</span></div>
+                <div className="fc-signature">{card.holderSignature && <img src={card.holderSignature} alt="Holder signature" />}<span>{card.signatureLabel || 'Holder’s Signature'}</span></div>
                 <div className="fc-issue"><span>{card.issueLabel || 'Date of Issue'}</span><strong>{formatNumericDate(card.dateOfIssue)}</strong></div>
                 <div className="fc-bar" />
               </div>
