@@ -84,7 +84,7 @@ function Index() {
 
   useEffect(() => {
     let active = true;
-    QRCode.toDataURL(qrPayload, { width: 240, margin: 0, errorCorrectionLevel: 'M' }).then((url) => { if (active) setQr(url); }).catch(() => { if (active) setQr(''); });
+    QRCode.toDataURL(qrPayload, { width: 360, margin: 0, errorCorrectionLevel: 'M' }).then((url) => { if (active) setQr(url); }).catch(() => { if (active) setQr(''); });
     return () => { active = false; };
   }, [qrPayload]);
 

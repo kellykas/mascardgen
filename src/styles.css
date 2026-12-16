@@ -306,7 +306,7 @@ h1 { margin: 10px 0 9px; font-family: var(--font-display); font-weight: 750; fon
 .fc-row { display: flex; align-items: baseline; gap: .65cqw; font-size: 3.55cqw; line-height: 1.15; white-space: nowrap; overflow: hidden; }
 .fc-row span { flex-shrink: 0; color: #111; }
 .fc-row strong { min-width: 0; color: #2433a5; font-weight: 700; overflow: hidden; text-overflow: ellipsis; }
-.fc-qr { position: absolute; top: 20.9cqw; right: 3.3cqw; width: 16.6cqw; height: 16.6cqw; background: #fff; }
+.fc-qr { position: absolute; top: 20.9cqw; right: 3.3cqw; width: 20cqw; height: 20cqw; background: #fff; }
 .fc-qr img { width: 100%; height: 100%; display: block; }
 .fc-signature { position: absolute; left: 7.7cqw; bottom: 5.7cqw; display: flex; flex-direction: column; align-items: flex-start; gap: .5cqw; }
 .fc-signature img { max-width: 19cqw; max-height: 5.2cqw; object-fit: contain; }
