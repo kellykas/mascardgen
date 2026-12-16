@@ -32,8 +32,29 @@ export interface CardDetails {
   watermark: string;
 }
 
+const QR_FIELDS: ReadonlyArray<readonly [string, keyof CardDetails]> = [
+  ['name', 'name'],
+  ['id', 'id'],
+  ['sex', 'sex'],
+  ['dateOfBirth', 'dateOfBirth'],
+  ['belt', 'rank'],
+  ['technicalLevel', 'technicalLevel'],
+  ['sport', 'sport'],
+  ['team', 'team'],
+  ['organization', 'organization'],
+  ['licenseTitle', 'subtitle'],
+  ['dateOfIssue', 'dateOfIssue'],
+  ['expiry', 'expiry'],
+];
+
 export function cardQrPayload(card: CardDetails): string {
-  return JSON.stringify({ name: card.name, id: card.id, organization: card.organization, sport: card.sport, expiry: card.expiry });
+  const payload: Record<string, string> = {};
+  for (const [key, field] of QR_FIELDS) {
+    const value = card[field];
+    if (typeof value !== 'string' || !value.trim()) continue;
+    payload[key] = value.trim();
+  }
+  return JSON.stringify(payload);
 }
 
 export function cardFilename(id: string): string {

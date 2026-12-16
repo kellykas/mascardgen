@@ -80,11 +80,13 @@ function Index() {
   const flagRef = useRef<HTMLInputElement>(null);
   const watermarkRef = useRef<HTMLInputElement>(null);
 
+  const qrPayload = cardQrPayload(card);
+
   useEffect(() => {
     let active = true;
-    QRCode.toDataURL(cardQrPayload(card), { width: 240, margin: 0, errorCorrectionLevel: 'M' }).then((url) => { if (active) setQr(url); }).catch(() => { if (active) setQr(''); });
+    QRCode.toDataURL(qrPayload, { width: 240, margin: 0, errorCorrectionLevel: 'M' }).then((url) => { if (active) setQr(url); }).catch(() => { if (active) setQr(''); });
     return () => { active = false; };
-  }, [card.name, card.id, card.organization, card.sport, card.expiry]);
+  }, [qrPayload]);
 
   function update(key: keyof CardDetails, value: string) { setCard((current) => ({ ...current, [key]: value })); setNotice(''); }
   function upload(file: File | undefined, key: 'photo' | 'signature' | 'holderSignature' | 'logo' | 'flag' | 'watermark') {
