@@ -311,7 +311,7 @@ h1 { margin: 10px 0 9px; font-family: var(--font-display); font-weight: 750; fon
 .fc-signature { position: absolute; left: 7.7cqw; bottom: 5.7cqw; display: flex; flex-direction: column; align-items: flex-start; gap: .5cqw; }
 .fc-signature img { max-width: 19cqw; max-height: 5.2cqw; object-fit: contain; }
 .fc-signature span { font-size: 2.45cqw; line-height: 1.1; color: #111; }
-.fc-issue { position: absolute; top: 52.7cqw; right: 11.4cqw; text-align: right; line-height: 1.1; color: #111; }
+.fc-issue { position: absolute; bottom: 5.7cqw; right: 11.4cqw; text-align: right; line-height: 1.1; color: #111; }
 .fc-issue span { display: block; font-size: 2.45cqw; }
 .fc-issue strong { display: block; font-size: 2.55cqw; font-weight: 700; margin-top: 1.15cqw; }
 .fc-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4.05cqw; background: var(--card-header); }
