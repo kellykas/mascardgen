@@ -62,6 +62,7 @@ function Index() {
   const [qr, setQr] = useState('');
   const [theme, setTheme] = useState('midnight');
   const [wmStrength, setWmStrength] = useState(10);
+  const [wmSize, setWmSize] = useState(100);
   const [wmX, setWmX] = useState<'left' | 'center' | 'right'>('center');
   const [wmY, setWmY] = useState<'top' | 'middle' | 'bottom'>('middle');
   const [format, setFormat] = useState<'pdf' | 'png'>('pdf');
@@ -158,6 +159,7 @@ function Index() {
               <div className="photo-upload"><div className="photo-thumb logo-thumb">{card.watermark ? <img src={card.watermark} alt="Watermark" /> : <ImagePlus size={26} />}</div><div><button className="upload-button" onClick={() => watermarkRef.current?.click()}><Upload size={14} />Upload watermark</button><p>JPG, PNG or WebP · Max 5 MB</p>{card.watermark && <button className="text-button" onClick={() => update('watermark', '')}>Remove watermark</button>}</div></div>
               <input ref={watermarkRef} className="hidden" aria-label="Upload watermark image" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => upload(e.target.files?.[0], 'watermark')} />
               <label className="range-field"><span>Watermark strength <strong>{wmStrength}%</strong></span><input type="range" aria-label="Watermark strength" min={2} max={60} step={1} value={wmStrength} onChange={(e) => setWmStrength(Number(e.target.value))} /></label>
+              <label className="range-field"><span>Watermark size <strong>{wmSize}%</strong></span><input type="range" aria-label="Watermark size" min={40} max={200} step={5} value={wmSize} onChange={(e) => setWmSize(Number(e.target.value))} /></label>
               <div className="field-row"><label className="field"><span>Watermark position</span><select aria-label="Watermark horizontal position" value={wmX} onChange={(e) => setWmX(e.target.value as 'left' | 'center' | 'right')}><option value="left">Left</option><option value="center">Center</option><option value="right">Right</option></select></label><label className="field"><span>&nbsp;</span><select aria-label="Watermark vertical position" value={wmY} onChange={(e) => setWmY(e.target.value as 'top' | 'middle' | 'bottom')}><option value="top">Top</option><option value="middle">Middle</option><option value="bottom">Bottom</option></select></label></div>
               <div className="mini-tip"><CreditCard size={16} /><span>Standard wallet size<br /><strong>85.6 × 54 mm (CR80)</strong></span></div></div>}</div>
             <div className="editor-section">{sectionHeader('labels', '04', 'Card labels & text', Type)}{openSection === 'labels' && <div className="section-body">
@@ -173,7 +175,7 @@ function Index() {
           <section className="preview-panel"><div className="preview-heading"><h2>Live preview</h2><span className="live-pill"><span />Updates as you edit</span></div>
             <div className="preview-stage"><div className="card-side-label"><span>FRONT SIDE</span><span>01 / 02</span></div>
               <div className={`id-card card-front ${theme}`} ref={frontRef} data-testid="card-front">
-                {card.watermark && <img className={`fc-watermark wm-x-${wmX} wm-y-${wmY}`} src={card.watermark} alt="" aria-hidden="true" style={{ opacity: wmStrength / 100 }} />}
+                {card.watermark && <img className={`fc-watermark wm-x-${wmX} wm-y-${wmY}`} src={card.watermark} alt="" aria-hidden="true" style={{ opacity: wmStrength / 100, transform: `scale(${wmSize / 100})` }} />}
                 <div className="fc-top">
                   <div className="fc-logo">{card.logo ? <img src={card.logo} alt="Organization logo" /> : <span>LOGO</span>}</div>
                   <div className="fc-heading"><div className="fc-org">{card.organization || 'YOUR ORGANIZATION'}</div><div className="fc-rule" /></div>
