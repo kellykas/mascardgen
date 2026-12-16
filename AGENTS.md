@@ -30,6 +30,6 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Card studio
-- Keep the card editor client-side and session-only; card data and uploads must not be persisted unless storage is explicitly requested.
+- Keep editing client-side; unsaved work stays session-only, while explicit saves persist card data and uploads privately through Lovable Cloud.
 - Use src/lib/card-model.ts for QR payloads, expiry formatting, and export filenames so preview and export stay consistent.
 - Export actual-size CR80 front and back pages with lazy-loaded browser export tools; keep card dimensions fixed in print styles.
