@@ -11,12 +11,24 @@ export interface CardDetails {
   expiry: string;
   organization: string;
   subtitle: string;
+  backTitle: string;
+  expiryLabel: string;
+  idLabel: string;
+  nameLabel: string;
+  sexLabel: string;
+  dobLabel: string;
+  beltLabel: string;
+  technicalLabel: string;
+  signatureLabel: string;
+  issueLabel: string;
   returnText: string;
   authority: string;
   role: string;
   photo: string;
   signature: string;
   logo: string;
+  flag: string;
+  watermark: string;
 }
 
 export function cardQrPayload(card: CardDetails): string {
